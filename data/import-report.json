@@ -1,0 +1,373 @@
+[
+  {
+    "season": "S1",
+    "driver": "BOSSO",
+    "sheet": 240,
+    "calculated": 240.0,
+    "match": true
+  },
+  {
+    "season": "S1",
+    "driver": "BODA",
+    "sheet": 289,
+    "calculated": 289.0,
+    "match": true
+  },
+  {
+    "season": "S1",
+    "driver": "VERSTAPPEN",
+    "sheet": 267,
+    "calculated": 267.0,
+    "match": true
+  },
+  {
+    "season": "S2",
+    "driver": "BOSSO",
+    "sheet": 303,
+    "calculated": 328.0,
+    "match": false
+  },
+  {
+    "season": "S2",
+    "driver": "BODA",
+    "sheet": 296,
+    "calculated": 314.0,
+    "match": false
+  },
+  {
+    "season": "S3",
+    "driver": "BOSSO",
+    "sheet": 414,
+    "calculated": 414.0,
+    "match": true
+  },
+  {
+    "season": "S3",
+    "driver": "BELLINI",
+    "sheet": 268,
+    "calculated": 268.0,
+    "match": true
+  },
+  {
+    "season": "S3",
+    "driver": "RECA",
+    "sheet": 340,
+    "calculated": 340.0,
+    "match": true
+  },
+  {
+    "season": "S3",
+    "driver": "BODA",
+    "sheet": 378,
+    "calculated": 378.0,
+    "match": true
+  },
+  {
+    "season": "S4",
+    "driver": "BOSSO",
+    "sheet": 415,
+    "calculated": 415.0,
+    "match": true
+  },
+  {
+    "season": "S4",
+    "driver": "BELLINI",
+    "sheet": 247,
+    "calculated": 247.0,
+    "match": true
+  },
+  {
+    "season": "S4",
+    "driver": "RECA",
+    "sheet": 381,
+    "calculated": 381.0,
+    "match": true
+  },
+  {
+    "season": "S4",
+    "driver": "BODA",
+    "sheet": 393,
+    "calculated": 393.0,
+    "match": true
+  },
+  {
+    "season": "S5",
+    "driver": "BOSSO",
+    "sheet": 452,
+    "calculated": 452.0,
+    "match": true
+  },
+  {
+    "season": "S5",
+    "driver": "BELLINI",
+    "sheet": 237,
+    "calculated": 237.0,
+    "match": true
+  },
+  {
+    "season": "S5",
+    "driver": "BODA",
+    "sheet": 366,
+    "calculated": 366.0,
+    "match": true
+  },
+  {
+    "season": "S5",
+    "driver": "RECA",
+    "sheet": 391,
+    "calculated": 391.0,
+    "match": true
+  },
+  {
+    "season": "S6",
+    "driver": "BOSSO",
+    "sheet": 367,
+    "calculated": 367.0,
+    "match": true
+  },
+  {
+    "season": "S6",
+    "driver": "FUSO",
+    "sheet": 199,
+    "calculated": 199.0,
+    "match": true
+  },
+  {
+    "season": "S6",
+    "driver": "BODA",
+    "sheet": 331,
+    "calculated": 331.0,
+    "match": true
+  },
+  {
+    "season": "S6",
+    "driver": "RECA",
+    "sheet": 385,
+    "calculated": 385.0,
+    "match": true
+  },
+  {
+    "season": "S6",
+    "driver": "LISSA",
+    "sheet": 124,
+    "calculated": 124.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "BOSSO",
+    "sheet": 489,
+    "calculated": 489.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "FUSO",
+    "sheet": 266,
+    "calculated": 266.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "BODA",
+    "sheet": 108,
+    "calculated": 108.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "VIANELLI",
+    "sheet": 70,
+    "calculated": 70.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "RECA - BODA",
+    "sheet": 426,
+    "calculated": 426.0,
+    "match": true
+  },
+  {
+    "season": "S7",
+    "driver": "LISSA - BODA",
+    "sheet": 239,
+    "calculated": 239.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "FUSO #7",
+    "sheet": 323,
+    "calculated": 323.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "LISSA #5",
+    "sheet": 279,
+    "calculated": 279.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "BOSSO #51",
+    "sheet": 565,
+    "calculated": 565.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "RECA #56",
+    "sheet": 198,
+    "calculated": 198.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "BODA #88",
+    "sheet": 408,
+    "calculated": 408.0,
+    "match": true
+  },
+  {
+    "season": "S8",
+    "driver": "COSTA #21",
+    "sheet": 213,
+    "calculated": 213.0,
+    "match": true
+  },
+  {
+    "season": "S9",
+    "driver": "BOSSO #51",
+    "sheet": 446,
+    "calculated": 446.0,
+    "match": true
+  },
+  {
+    "season": "S9",
+    "driver": "BODA #88",
+    "sheet": 388,
+    "calculated": 388.0,
+    "match": true
+  },
+  {
+    "season": "S9",
+    "driver": "FUSO #7",
+    "sheet": 238,
+    "calculated": 238.0,
+    "match": true
+  },
+  {
+    "season": "S9",
+    "driver": "COSTA #21",
+    "sheet": 280,
+    "calculated": 280.0,
+    "match": true
+  },
+  {
+    "season": "S9",
+    "driver": "FABBI #95",
+    "sheet": 275,
+    "calculated": 275.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "BOSSO #51",
+    "sheet": 318,
+    "calculated": 318.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "COSTA #21",
+    "sheet": 229,
+    "calculated": 229.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "BODA #88",
+    "sheet": 216,
+    "calculated": 216.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "FABBI #95",
+    "sheet": 92,
+    "calculated": 92.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "FUSO #7",
+    "sheet": 169,
+    "calculated": 169.0,
+    "match": true
+  },
+  {
+    "season": "S10",
+    "driver": "LISSA #5",
+    "sheet": 112,
+    "calculated": 112.0,
+    "match": true
+  },
+  {
+    "season": "S11",
+    "driver": "BOSSO #51",
+    "sheet": 473,
+    "calculated": 473.0,
+    "match": true
+  },
+  {
+    "season": "S11",
+    "driver": "FUSO #9",
+    "sheet": 306,
+    "calculated": 306.0,
+    "match": true
+  },
+  {
+    "season": "S11",
+    "driver": "BODA #88",
+    "sheet": 460,
+    "calculated": 460.0,
+    "match": true
+  },
+  {
+    "season": "S11",
+    "driver": "COSTA #21",
+    "sheet": 277,
+    "calculated": 277.0,
+    "match": true
+  },
+  {
+    "season": "S12",
+    "driver": "BOSSO #51",
+    "sheet": 289,
+    "calculated": 289.0,
+    "match": true
+  },
+  {
+    "season": "S12",
+    "driver": "FUSO #9",
+    "sheet": 229,
+    "calculated": 229.0,
+    "match": true
+  },
+  {
+    "season": "S12",
+    "driver": "BODA #88",
+    "sheet": 327,
+    "calculated": 327.0,
+    "match": true
+  },
+  {
+    "season": "S12",
+    "driver": "COSTA #21",
+    "sheet": 172,
+    "calculated": 172.0,
+    "match": true
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "team": "mercedes",
+    "file": "team-mercedes.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/mercedes/2026mercedeslogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/mercedes/2026mercedeslogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "ferrari",
+    "file": "team-ferrari.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/ferrari/2026ferrarilogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/ferrari/2026ferrarilogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "redbullracing",
+    "file": "team-redbullracing.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/redbullracing/2026redbullracinglogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/redbullracing/2026redbullracinglogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "mclaren",
+    "file": "team-mclaren.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/mclaren/2026mclarenlogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/mclaren/2026mclarenlogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "racingbulls",
+    "file": "team-racingbulls.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/racingbulls/2026racingbullslogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/racingbulls/2026racingbullslogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "alpine",
+    "file": "team-alpine.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/alpine/2026alpinelogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/alpine/2026alpinelogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "williams",
+    "file": "team-williams.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/williams/2026williamslogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/williams/2026williamslogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "astonmartin",
+    "file": "team-astonmartin.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/astonmartin/2026astonmartinlogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/astonmartin/2026astonmartinlogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  },
+  {
+    "team": "cadillac",
+    "file": "team-cadillac.png",
+    "sourcePage": "https://www.formula1.com/en/teams",
+    "originalAsset": "https://media.formula1.com/image/upload/c_lfill,w_48/q_auto/v1740000001/common/f1/2026/cadillac/2026cadillaclogowhite.webp",
+    "downloadUrl": "https://media.formula1.com/image/upload/c_fit,w_320/f_png/v1740000001/common/f1/2026/cadillac/2026cadillaclogowhite.webp",
+    "downloaded": "2026-12-15",
+    "variant": "2026 white logo; identification only, not a reconstruction of historical branding",
+    "rights": "Team trademarks and source rights retained by their respective owners; no open-license claim."
+  }
+]
