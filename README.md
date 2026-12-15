@@ -2,6 +2,31 @@
 
 Prima versione locale funzionante, in italiano: home, classifiche piloti e costruttori, andamento punti, calendario, dettaglio GP, piloti e scuderie, archivio S1–S12 e Race Control.
 
+## Sito pubblico su GitHub Pages
+
+Indirizzo: **https://nicolo17boda.github.io/f1virtual/**
+
+Il workflow `.github/workflows/pages.yml` verifica il progetto e pubblica il portale a ogni push su `main`. I percorsi di CSS, JavaScript e immagini funzionano anche sotto `/f1virtual/`. La build contiene solo frontend, immagini approvate e `data/public.json`: non include database, password, bozze o audit.
+
+GitHub Pages ospita il **portale pubblico in sola lettura**. Il gestionale Python/SQLite continua a funzionare in locale: Pages non può eseguire il backend. Le modifiche locali non aggiornano il sito online finché non esporti e invii i nuovi dati. Dopo aver pubblicato o corretto un GP nel gestionale:
+
+```sh
+python3 scripts/export_public.py
+git add data/public.json
+git commit -m "Aggiorna risultati pubblicati"
+git push origin main
+```
+
+Il workflow pubblica il nuovo snapshot. La data di aggiornamento è visibile sul portale. Non esportare il file `.db` né la password. Per il gestionale online e la pubblicazione immediata dal pannello servirà un hosting Python con database persistente.
+
+Per costruire manualmente l'artefatto pubblico in una cartella vuota:
+
+```sh
+python3 scripts/build_pages.py --output /tmp/formula-pages-preview
+```
+
+Lo snapshot iniziale include tutte le 12 stagioni importate e gli eventuali risultati già pubblicati nel database locale al momento dell'esportazione.
+
 ## Avvio
 
 Serve **Python 3.9 o successivo**. Nessuna dipendenza da installare.
