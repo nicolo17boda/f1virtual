@@ -39,7 +39,7 @@ Apri **http://localhost:5500**. La password generata al primo avvio si trova nel
 
 ## Se il sito non si apre
 
-Apri `http://localhost:5500/` (HTTP, non HTTPS). L'applicazione richiede il server Python: Live Server di VS Code serve solo file statici e non gestisce le API o SQLite. Avvia `./scripts/start.sh` dal terminale; la porta predefinita è 5500. Se la porta è occupata, arresta Live Server prima di avviare Formula Virtual. Anche `/static/index.html` reindirizza ora alla home corretta. Non aprire direttamente il file HTML tramite `file://`.
+Apri `http://localhost:5500/` (HTTP, non HTTPS). L'applicazione richiede il server Python: Live Server di VS Code può aprire `/static/index.html` come anteprima in sola lettura, usando `data/public.json` e i loghi del progetto. Avvia Live Server dalla cartella completa del repository. Non gestisce le API o SQLite: per inserire e correggere risultati serve il server Python. Avvia `./scripts/start.sh` dal terminale; la porta predefinita è 5500. Se la porta è occupata, arresta Live Server prima di avviare Formula Virtual. Anche `/static/index.html` reindirizza ora alla home corretta. Non aprire direttamente il file HTML tramite `file://`.
 
 ## Prova completa
 
@@ -97,3 +97,7 @@ Python standard library + SQLite, frontend HTML/CSS/JavaScript senza build: faci
 Test automatici: riconciliazione S12, isolamento anteprima, pubblicazione, correzione con penalità, doppia pubblicazione, persistenza al riavvio, accesso non autorizzato, posizioni duplicate, motivazione obbligatoria, anteprime obsolete, cambi team senza perdita dei punti storici, pari merito e configurazione. Il test usa un database temporaneo.
 
 La fase due ha uno spazio editoriale dedicato a **L’Analisi del Bookmaker**, recap e statistiche; non contiene quote inventate o funzionalità di scommessa.
+
+## Storico scuderie confermato
+
+I profili pilota mostrano gli abbinamenti stagione per stagione forniti dall’organizzatore, conservati in `DRIVER_TEAM_HISTORY` nel frontend. Boda S7: Red Bull, poi Mercedes dalla gara 8. Boda S10: Ferrari, poi McLaren; gara del cambio ancora da confermare. Vianelli S7: Red Bull, squalificato dalla gara 8. I numeri diversi di Fuso non separano la sua carriera. Le iscrizioni combinate S7 restano distinte: non si attribuiscono punti individuali né si ricalcolano i totali costruttori sulla base di questa tabella.

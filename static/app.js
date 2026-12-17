@@ -1,5 +1,19 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STATIC_MODE = document.querySelector('meta[name="fv-mode"]')?.content === 'static';
+// Opening the sources with Live Server uses the exported public snapshot.
+// The Python server redirects this path to / and keeps its live API mode.
+const SOURCE_PREVIEW = /\/static\/(?:index\.html)?$/.test(location.pathname);
+const STATIC_MODE = SOURCE_PREVIEW || document.querySelector('meta[name="fv-mode"]')?.content === 'static';
+const ASSET_ROOT = SOURCE_PREVIEW ? '../images/' : 'images/';
+if (SOURCE_PREVIEW) {
+  document.querySelectorAll('img[src^="images/"]').forEach(img => {
+    img.setAttribute('src', '../' + img.getAttribute('src'));
+  });
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', ASSET_ROOT + 'logos12c.png');
+  document.querySelector('.admin-link')?.remove();
+  const footer = document.querySelector('footer > span');
+  if (footer) footer.textContent = 'ANTEPRIMA · DATI PUBBLICATI';
+}
+
 let data,season='S12',view='drivers',authed=false,draft=null;
 const color=n=>({BODA:'#3689ff',BOSSO:'#35ddbb',FUSO:'#ff942f',COSTA:'#c7c9dc'}[String(n).split(' ')[0]]||'#a9acb8');
 const TEAM_ASSETS = {
@@ -28,7 +42,7 @@ function teamColor(name) {
 function teamLogo(name, extraClass = '') {
   const asset = teamAsset(name);
   return asset
-    ? `<img class="team-logo ${extraClass}" src="images/team-${asset.file}.png" alt="" width="320" height="320" loading="lazy">`
+    ? `<img class="team-logo ${extraClass}" src="${ASSET_ROOT}team-${asset.file}.png" alt="" width="320" height="320" loading="lazy">`
     : '';
 }
 
@@ -66,7 +80,7 @@ async function api(path, body) {
   if (STATIC_MODE && path !== 'data') {
     throw Error('Funzione non disponibile nel portale pubblico.');
   }
-  const url = STATIC_MODE ? 'data/public.json' : '/api/' + path;
+  const url = STATIC_MODE ? (SOURCE_PREVIEW ? '../data/public.json' : 'data/public.json') : '/api/' + path;
   const response = await fetch(url, body ? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -89,7 +103,7 @@ function table(rows, teams = false) {
   return `<div class="tablewrap timing-table"><table>
     <thead><tr><th>POS</th><th>${teams ? 'SCUDERIA' : 'PILOTA'}</th>${teams ? '' : '<th class="hide-small">TEAM</th>'}<th>PT</th><th>GAP</th>${teams ? '' : '<th class="hide-small">V / PODI</th><th class="hide-small">POLE¹</th>'}</tr></thead>
     <tbody>${rows.map(d => `
-      <tr style="--team:${teamColor(teams ? d.name : d.team)}">
+      <tr class="${medalClass(d.rank)}" style="--team:${teamColor(teams ? d.name : d.team)}">
         <td class="rank">${String(d.rank).padStart(2, '0')}</td>
         <td><div class="competitor-cell">
           <span class="stripe"></span>
@@ -106,12 +120,190 @@ function table(rows, teams = false) {
 }
 
 function circuit(){return `<svg class="circuit" viewBox="0 0 640 360" aria-label="Illustrazione motorsport decorativa" role="img"><defs><linearGradient id="track"><stop stop-color="#ed254e"/><stop offset="1" stop-color="#ff6687"/></linearGradient></defs><path class="track-shadow" d="M115 275 180 215 210 198 220 159 275 119 330 90 365 102 375 140 470 190 512 174 540 192 541 224 499 250 430 247 350 214 303 222 205 303 161 310Z"/><path class="track" d="M115 275 180 215 210 198 220 159 275 119 330 90 365 102 375 140 470 190 512 174 540 192 541 224 499 250 430 247 350 214 303 222 205 303 161 310Z"/><circle cx="146" cy="247" r="8" fill="#fff"/><text x="80" y="233">START / FINISH</text><text x="390" y="320">FORMULA VIRTUAL / RACING</text></svg>`}
-function home(s){let ds=s.standings.drivers,leader=ds[0],next=s.races.find(r=>r.status==='scheduled'),last=[...s.races].reverse().find(r=>r.status==='published'),podium=last?.results.filter(r=>r.position&&r.position<=3).sort((a,b)=>a.position-b.position)||[];return `<div class="home-title"><img class="season-banner" src="images/banners12.jpg" alt="Formula Virtual — identità della stagione 12" width="2500" height="833" fetchpriority="high"><div class="eyebrow">${season} / CENTRO CAMPIONATO</div><h1>LA PROSSIMA<br><span>SFIDA È QUI.</span></h1><p>Ogni curva conta. Ogni punto fa la differenza.</p></div>${championshipRibbon(s)}<section class="hero"><span class="hero-round-number" aria-hidden="true">${String(next?.round || s.races.length).padStart(2,'0')}</span><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> ${next?'PROSSIMO APPUNTAMENTO':'STAGIONE / ARCHIVIO'}</div><div class="round">ROUND ${String(next?.round||s.races.length).padStart(2,'0')} <span>/ ${s.races.length}</span></div><h2>${esc(next?.name||'TRAGUARDO')}</h2><p>${next?.date?esc(next.date.replace('T',' · ')):'Data e orario da confermare'}</p><a class="button primary" href="${next?'#gp/'+next.id:'#calendar'}">${next?'Scopri il weekend':'Esplora i risultati'} <span>↗</span></a></div>${circuit()}<div class="hero-bottom"><span>FORMULA VIRTUAL GRAND PRIX</span><span>SCHEMA GRAFICO · NON TRACCIATO UFFICIALE</span></div></section><div class="dashboard"><section class="panel fight"><div class="eyebrow">LA CORSA AL TITOLO</div><h2>${esc(leader?.name||'In attesa')} <span>AL COMANDO</span></h2><div class="leader-score">${leader?.points||0}<small>PUNTI</small><span>+${ds[1]?leader.points-ds[1].points:0}<small>SUL SECONDO</small></span></div>${ds.slice(0,3).map(d=>`<div class="barrow"><span>${esc(d.name)}</span><div><i style="width:${leader?.points?Math.max(3,d.points/leader.points*100):0}%;background:${color(d.name)}"></i></div><b>${d.points}</b></div>`).join('')}<a class="textlink" href="#standings">La classifica completa ↗</a></section><section class="panel last"><div class="eyebrow">ULTIMO GP · ROUND ${last?.round||'—'}</div><h2>${esc(last?.name||'Nessuna gara')}</h2>${podium.length?podium.map(r=>`<div class="podium"><b>${r.position}</b><span>${esc(r.driver)}</span><strong>${r.points} PT</strong></div>`).join(''):`<p class="empty">Podio non ricostruibile con certezza dai soli punti del foglio.</p>${last?.results.slice().sort((a,b)=>b.points-a.points).slice(0,3).map(r=>`<div class="podium"><span>${esc(r.driver)}</span><strong>${r.points} PT</strong></div>`).join('')||''}<small>Punti assegnati nel weekend · non ordine d’arrivo</small>`}<a class="textlink" href="${last?'#gp/'+last.id:'#calendar'}">Tutti i risultati ↗</a></section></div><div class="sectionhead"><h2>IL CAMPIONATO, A COLPO D’OCCHIO</h2><a href="#standings">Classifiche ↗</a></div>${table(ds)}<div class="sectionhead constructor-heading"><div><div class="eyebrow">IL MONDIALE A SQUADRE</div><h2>LE SCUDERIE IN PISTA</h2></div><a href="#drivers">Esplora la griglia ↗</a></div>${teamCards(s)}<div class="editorial"><span>PROSSIMAMENTE / PADDOCK</span><h2>L’Analisi del Bookmaker</h2><p>Uno spazio per analisi pre-GP, quote virtuali, recap e statistiche. In preparazione.</p></div>`}
+function home(s) {
+  const ds = s.standings.drivers;
+  const [leader, challenger] = ds;
+  const races = [...s.races].sort((a, b) => a.round - b.round);
+  const next = races.find(r => r.status === 'scheduled');
+  const completed = races.filter(r => r.status === 'published');
+  const last = completed.at(-1);
+  const gap = challenger ? leader.points - challenger.points : null;
+  const headline = !leader ? 'IL PROSSIMO CAPITOLO.' : gap === 0
+    ? 'LA VETTA È CONDIVISA.' : `${esc(leader.name)} AL COMANDO.`;
+  const story = challenger
+    ? gap === 0 ? `${esc(leader.name)} e ${esc(challenger.name)} sono a pari punti in classifica.`
+      : `${esc(challenger.name)} a ${gap} punti dalla vetta. ${next ? `Prossima sfida: ${esc(next.name)}.` : 'Esplora i risultati della stagione.'}`
+    : 'Piloti, risultati e storie del nostro campionato.';
+  const lastResults = [...(last?.results || [])].sort((a, b) => b.points - a.points);
+  const topPoints = lastResults[0]?.points;
+  const topNames = lastResults.filter(r => r.points === topPoints)
+    .map(r => esc(ds.find(d => d.id === r.driver)?.name || r.driver));
+  const recap = topNames.length
+    ? `${topNames.join(' e ')} ${topNames.length === 1 ? 'ha ottenuto' : 'hanno ottenuto'} il maggior numero di punti del weekend: ${topPoints}.`
+    : 'I risultati del prossimo weekend compariranno qui dopo la pubblicazione.';
+  return `
+    <section class="home-title story-intro">
+      <div class="eyebrow">FORMULA VIRTUAL / ${esc(s.id)}</div>
+      <h1>${headline}</h1>
+      <p>${story}</p>
+      <div class="home-actions"><a class="button primary" href="#standings">Segui il campionato ↗</a><a class="button" href="#drivers">Conosci i piloti ↗</a></div>
+    </section>
+    ${championshipRibbon(s)}
+    <div class="weekend-grid">
+      <section class="hero">
+        <span class="hero-round-number" aria-hidden="true">${next ? String(next.round).padStart(2, '0') : esc(s.id)}</span>
+        <div class="hero-copy">
+          <div class="eyebrow">${next ? 'PROSSIMO APPUNTAMENTO' : 'LA STAGIONE IN ARCHIVIO'}</div>
+          ${next ? `<div class="round">ROUND ${String(next.round).padStart(2, '0')} <span>/ ${s.races.length}</span></div>` : ''}
+          <h2>${esc(next?.name || 'OGNI GARA CONTA.')}</h2>
+          <p>${next ? esc(next.date?.replace('T', ' · ') || 'Ci vediamo in pista. Data e ora da confermare.') : `${completed.length} GP con risultati disponibili. Rivivi il percorso dei piloti.`}</p>
+          <a class="button primary" href="${next ? '#gp/' + next.id : '#calendar'}">${next ? 'Il prossimo weekend' : 'Esplora i risultati'} ↗</a>
+        </div>
+        <div class="hero-bottom"><span>${esc(s.id)} / FORMULA VIRTUAL</span><a href="#calendar">CALENDARIO COMPLETO ↗</a></div>
+      </section>
+      <section class="panel weekend-recap">
+        <div class="eyebrow">${last ? `ULTIMO GP / ROUND ${last.round}` : 'IN ATTESA DEL VIA'}</div>
+        <h2>${esc(last?.name || 'TUTTO DEVE ANCORA SUCCEDERE.')}</h2>
+        <p>${recap}</p>
+        ${lastResults.slice(0, 3).map(r => `<div class="podium"><span>${esc(ds.find(d => d.id === r.driver)?.name || r.driver)}</span><strong>${r.points} PT</strong></div>`).join('')}
+        ${lastResults.length ? '<p class="recap-caption">Punti del weekend · non ordine d’arrivo</p>' : ''}
+        <a class="textlink" href="${last ? '#gp/' + last.id : '#calendar'}">${last ? 'Apri tutti i risultati' : 'Scopri il calendario'} ↗</a>
+      </section>
+    </div>
+    ${challenger ? `<section class="title-battle" aria-labelledby="battle-title">
+      <div class="battle-heading"><div class="eyebrow">${next ? 'LA SFIDA IN VETTA' : 'IL CONFRONTO IN CLASSIFICA'}</div><h2 id="battle-title">${gap === 0 ? 'STESSI PUNTI. STESSA AMBIZIONE.' : `${gap} PUNTI TRA I PRIMI DUE.`}</h2><p>Due protagonisti, una classifica. Scopri il loro percorso.</p></div>
+      <div class="battle-drivers">${ds.slice(0, 2).map(d => `<a class="battle-driver" style="--team:${teamColor(d.team)}" href="#driver/${encodeURIComponent(d.id)}"><div class="battle-driver-top">${teamLogo(d.team)}<span>#${esc(d.number || '—')}</span></div><h3>${esc(d.name)}</h3><p>${esc(d.team || 'Team non documentato')}</p><div class="battle-points">${d.points}<small> PUNTI</small></div><span class="battle-profile">Scopri il pilota ↗</span></a>`).join('')}</div>
+    </section>` : ''}
+    <div class="sectionhead"><h2>IL CAMPIONATO, A COLPO D’OCCHIO</h2><a href="#standings">Classifiche ↗</a></div>
+    ${table(ds)}
+    <div class="sectionhead constructor-heading"><div><div class="eyebrow">IL MONDIALE A SQUADRE</div><h2>LE SCUDERIE IN PISTA</h2></div><a href="#drivers">Esplora la griglia ↗</a></div>
+    ${teamCards(s)}
+    <section class="editorial history-invite"><div><span class="eyebrow">IL NOSTRO CAMPIONATO, LA NOSTRA STORIA</span><h2>${data.seasons.length} STAGIONI. UNA PASSIONE.</h2><p>Ritrova i protagonisti, le classifiche e i risultati che hanno costruito Formula Virtual.</p></div><a class="button" href="#archive">Entra nell’archivio ↗</a></section>`;
+}
 function standingsPage(s){return heading('IL MONDIALE / '+season,'OGNI PUNTO CONTA.')+`<div class="tabs"><button data-tab="drivers" class="${view==='drivers'?'active':''}">Piloti</button><button data-tab="teams" class="${view==='teams'?'active':''}">Costruttori</button></div>`+(s.id==='S2'?'<div class="notice">Discrepanza nella fonte S2: Bosso 303 punti ufficiali / 328 nella matrice; Boda 296 / 314. Classifica basata sui totali ufficiali importati; andamento basato sulle celle gara. Da verificare.</div>':'')+table(s.standings[view],view==='teams')+`<p class="note">Parità: stessa posizione. Bonus automatici disattivati. ¹ Conteggiate solo pole non ambigue; “BODAx2” resta nel dettaglio GP. Vittorie e podi mostrati solo per arrivi registrati.</p>`+(view==='drivers'?`<h2 class="spaced">ANDAMENTO GARA PER GARA</h2><div class="tablewrap"><table><thead><tr><th>PILOTA</th>${s.races.filter(r=>r.status==='published').map(r=>`<th><a href="#gp/${r.id}">${r.round}</a></th>`).join('')}</tr></thead><tbody>${s.standings.drivers.map(d=>`<tr><td>${esc(d.name)}</td>${d.trend.map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'')}
 function calendar(s){return heading('IL PERCORSO / '+season,'LUCI SPENTE. SI CORRE.')+`<div class="racegrid">${s.races.map(r=>`<a class="racecard" href="#gp/${r.id}"><div><span class="eyebrow">ROUND ${String(r.round).padStart(2,'0')}</span>${badge(r)}</div><h2>${esc(r.name)}</h2><p>${esc(r.date?.replace('T',' · ')||'Data non disponibile')}</p><div class="cardbottom"><span>${r.pole?'POLE · '+esc(r.pole):'WEEKEND'} </span><b>↗</b></div></a>`).join('')}</div>`}
-function gp(s,id){let r=s.races.find(r=>r.id===id);if(!r)return '<h1>GP non trovato</h1>';return heading(`${season} / ROUND ${r.round}`,esc(r.name),badge(r))+`<div class="metricgrid"><div class="panel"><span class="eyebrow">POLE POSITION</span><h2>${esc(r.pole||'Non disponibile')}</h2></div><div class="panel"><span class="eyebrow">TEMPO UFFICIALE</span><h2>${esc(r.poleTime||'Non disponibile')}</h2></div><div class="panel"><span class="eyebrow">PROVENIENZA</span><h2>${esc(r.origin)}</h2><small>Revisione ${r.version}</small></div></div><h2 class="spaced">RISULTATI DEL WEEKEND</h2>${r.status!=='published'?'<div class="panel empty">Nessun risultato disponibile. Lo stato è indicato sopra; le celle vuote dello storico non provano una gara futura.</div>':`<div class="tablewrap"><table><thead><tr><th>ARRIVO</th><th>PILOTA</th><th>GARA PT</th><th>SPRINT PT</th><th>PENALITÀ PT</th><th>TOTALE</th><th>NOTE</th></tr></thead><tbody>${r.results.map(x=>`<tr><td>${x.position??'—'}</td><td>${esc(x.driver)}</td><td>${x.racePoints??'—'}</td><td>${x.sprintPoints??'—'}</td><td>${x.penalty||'—'}</td><td class="points">${x.points}</td><td>${esc(x.note||(!/^\d+$/.test(x.raw)&&x.raw?x.raw:''))}</td></tr>`).join('')}</tbody></table></div>`}<p class="note">“—” indica un dato non disponibile. I totali importati possono comprendere componenti non separabili. Qualifiche complete, distacchi e tempi gara non sono presenti nella fonte.</p><a href="#calendar" class="textlink">← Calendario</a>`}
+const GP_FINISH_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+function displayedRacePoints(result, race) {
+  if (result.racePoints != null) return result.racePoints;
+  const hasSprintOrCombinedPoints = race.results.some(x =>
+    Number(x.sprintPoints) > 0 || Number(x.sprintPosition) > 0 ||
+    Number(x.points) > 25 || /[+]|sprint/i.test(String(x.raw ?? '') + ' ' + (x.note || '')));
+  return hasSprintOrCombinedPoints ? '—' : (result.points ?? '—');
+}
+function finishPosition(result, race) {
+  if (Number.isInteger(result.position) && result.position > 0) {
+    return { position: result.position, inferred: false };
+  }
+  let points = result.racePoints;
+  if (points == null) {
+    // Unsplit imports can be read as GP points only when the whole weekend
+    // contains no sprint/formula/penalty evidence or nonstandard positive score.
+    const simpleWeekend = race.results.every(x =>
+      !x.sprintPoints && !x.sprintPosition && !x.penalty && !x.note &&
+      /^\d+(?:\.\d+)?$/.test(String(x.raw ?? x.points)) &&
+      (Number(x.points) === 0 || GP_FINISH_POINTS.includes(Number(x.points))));
+    if (!simpleWeekend) return { position: null, inferred: false };
+    points = result.points;
+  }
+  const index = GP_FINISH_POINTS.indexOf(Number(points));
+  return { position: index < 0 ? null : index + 1, inferred: index >= 0 };
+}
+function finishCell(result, race) {
+  const finish = finishPosition(result, race);
+  return finish.position == null ? '—' : `<span${finish.inferred ? ' title="Posizione ricavata dai punti gara con la scala F1"' : ''}>P${finish.position}</span>`;
+}
+function orderedResults(race) {
+  return [...race.results].sort((a, b) =>
+    (finishPosition(a, race).position ?? Infinity) - (finishPosition(b, race).position ?? Infinity));
+}
+const CIRCUIT_ALIASES = {
+  JAPAN:'SUZUKA', GIAPPONE:'SUZUKA', SUZUKA:'SUZUKA',
+  'SAUDI ARABIA':'JEDDAH', ARABIA:'JEDDAH', 'ARABIA SAUDITA':'JEDDAH', JEDDAH:'JEDDAH',
+  SPAIN:'BARCELLONA', SPAGNA:'BARCELLONA', BARCELLONA:'BARCELLONA', BARCELONA:'BARCELLONA',
+  BRITAIN:'SILVERSTONE', UK:'SILVERSTONE', SILVERSTONE:'SILVERSTONE',
+  HUNGARY:'HUNGARORING', UNGHERIA:'HUNGARORING', HUNGARORING:'HUNGARORING',
+  BELGIUM:'SPA', BELGIO:'SPA', SPA:'SPA',
+  NETHERLANDS:'ZANDVOORT', OLANDA:'ZANDVOORT', ZANDVOORT:'ZANDVOORT',
+  ITALY:'MONZA', ITALIA:'MONZA', MONZA:'MONZA',
+  MEXICO:'MESSICO', MESSICO:'MESSICO', BRAZIL:'BRASILE', BRASILE:'BRASILE',
+  PORTUGAL:'PORTOGALLO', PORTOGALLO:'PORTOGALLO', CHINA:'CINA', CINA:'CINA'
+};
+function circuitIdentity(name) {
+  const key = String(name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!key || /^GP\s*\d+$/.test(key)) return null;
+  return CIRCUIT_ALIASES[key] || key;
+}
+function poleMilliseconds(value) {
+  const match = String(value || '').trim().match(/^(\d{1,2})[:.](\d{2})[:.,](\d{3})$/);
+  if (!match || Number(match[2]) >= 60) return null;
+  const ms = (Number(match[1]) * 60 + Number(match[2])) * 1000 + Number(match[3]);
+  return ms > 0 ? ms : null;
+}
+function poleComparison(s, race) {
+  const previous = data.seasons.find(x => x.id === 'S' + (Number(s.id.slice(1)) - 1));
+  const identity = circuitIdentity(race.name);
+  const currentTime = poleMilliseconds(race.poleTime);
+  if (!previous || !identity || currentTime == null) return null;
+  const matches = previous.races.filter(x => circuitIdentity(x.name) === identity);
+  if (matches.length !== 1) return null;
+  const previousTime = poleMilliseconds(matches[0].poleTime);
+  if (previousTime == null) return null;
+  return { delta: currentTime - previousTime, previous: matches[0], season: previous.id };
+}
+function poleComparisonMarkup(s, race) {
+  const comparison = poleComparison(s, race);
+  if (!comparison) return '<p class="note">Confronto con la stagione precedente non disponibile.</p>';
+  const {delta, previous, season: previousSeason} = comparison;
+  const difference = (Math.abs(delta) / 1000).toFixed(3).replace('.', ',');
+  return `<div class="pole-comparison ${delta < 0 ? 'faster' : delta > 0 ? 'slower' : 'equal'}"><strong>${delta === 0 ? 'Stesso tempo' : `${delta < 0 ? '−' : '+'}${difference} s · ${delta < 0 ? 'più veloce' : 'più lenta'}`}</strong><span>rispetto a ${esc(previousSeason)} · ${esc(previous.poleTime)}</span><small>Pole ${esc(previous.pole || 'non documentata')} · confronto dei tempi registrati</small></div>`;
+}
+function medalClass(position) {
+  return ({1:'medal-gold', 2:'medal-silver', 3:'medal-bronze'})[position] || '';
+}
+function gp(s,id){let r=s.races.find(r=>r.id===id);if(!r)return '<h1>GP non trovato</h1>';return heading(`${season} / ROUND ${r.round}`,esc(r.name),badge(r))+`<div class="metricgrid gp-metrics"><div class="panel"><span class="eyebrow">POLE POSITION</span><h2>${esc(r.pole||'Non disponibile')}</h2></div><div class="panel"><span class="eyebrow">TEMPO UFFICIALE</span><h2>${esc(r.poleTime||'Non disponibile')}</h2>${poleComparisonMarkup(s,r)}</div></div><h2 class="spaced">RISULTATI DEL WEEKEND</h2>${r.status!=='published'?'<div class="panel empty">Nessun risultato disponibile. Lo stato è indicato sopra; le celle vuote dello storico non provano una gara futura.</div>':`<div class="tablewrap"><table><thead><tr><th>ARRIVO</th><th>PILOTA</th><th>GARA PT</th><th>SPRINT PT</th><th>TOTALE</th></tr></thead><tbody>${orderedResults(r).map(x=>`<tr class="${medalClass(finishPosition(x,r).position)}"><td class="finish-position">${finishCell(x,r)}</td><td>${esc(x.driver)}</td><td>${displayedRacePoints(x,r)}</td><td>${x.sprintPoints??'—'}</td><td class="points">${x.points}</td></tr>`).join('')}</tbody></table></div>`}<a href="#calendar" class="textlink">← Calendario</a>`}
 function drivers(s){return heading('LA GRIGLIA / '+season,'I PROTAGONISTI.')+`<div class="drivergrid">${s.standings.drivers.map(d=>`<a class="drivercard" style="--team:${teamColor(d.team)}" href="#driver/${encodeURIComponent(d.id)}">${teamLogo(d.team, 'driver-team-logo')}<div class="driver-number">${esc(d.number||'FV')}</div><span class="eyebrow">${esc(d.team||'SCUDERIA DA VERIFICARE')}</span><h2>${esc(d.name)}</h2><div class="cardbottom"><span>${d.points} PUNTI</span><b>PROFILO ↗</b></div></a>`).join('')}</div><h2 class="spaced">LE SCUDERIE</h2>${teamCards(s)}<p class="note">Loghi identificativi attuali delle scuderie; non ricostruzioni delle livree storiche.</p>${table(s.standings.teams,true)}`}
-function profile(s,id){let d=s.drivers.find(d=>d.id===id);if(!d)return '<h1>Profilo non trovato</h1>';return heading('PILOTA / '+season,esc(d.name)+` <span class="muted">#${esc(d.number||'—')}</span>`)+`<div class="panel profile-team">${teamLogo(d.team)}<h2>${esc(d.team||'Scuderia da verificare')}</h2><p>Il numero e la squadra si riferiscono alla stagione selezionata. Ritratti in attesa dei materiali del progetto.</p></div><h2 class="spaced">STORIA NEL CAMPIONATO</h2><div class="tablewrap"><table><thead><tr><th>STAGIONE</th><th>TEAM</th><th>PUNTI</th><th>POSIZIONE</th></tr></thead><tbody>${data.seasons.flatMap(se=>se.standings.drivers.filter(x=>x.name===d.name).map(x=>`<tr><td>${se.id}</td><td>${esc(x.team||'Da verificare')}</td><td>${x.points}</td><td>${x.rank}</td></tr>`)).join('')}</tbody></table></div><h2 class="spaced">RISULTATI / ${season}</h2><div class="racegrid">${s.races.filter(r=>r.status==='published').map(r=>`<a class="racecard" href="#gp/${r.id}"><span class="eyebrow">ROUND ${r.round}</span><h3>${esc(r.name)}</h3><b>${r.results.find(x=>x.driver===id)?.points??'—'} PT</b></a>`).join('')}</div>`}
+// Historical affiliations confirmed by the championship organiser.
+// This presentation data does not reassign any historical constructor points.
+const DRIVER_TEAM_HISTORY = {
+  BELLINI: {S3:'Mercedes', S4:'Mercedes', S5:'Mercedes'},
+  BODA: {S1:'Red Bull', S2:'Mercedes', S3:'Ferrari', S4:'Red Bull', S5:'McLaren', S6:'Aston Martin', S7:'Red Bull → Mercedes dalla gara 8', S8:'Aston Martin', S9:'Red Bull', S10:'Ferrari → McLaren (gara del cambio da confermare)', S11:'Red Bull', S12:'Red Bull'},
+  BOSSO: {S1:'Mercedes', S2:'Mercedes', S3:'Mercedes', S4:'Mercedes', S5:'Mercedes', S6:'Mercedes', S7:'Ferrari', S8:'Mercedes', S9:'Mercedes', S10:'Mercedes', S11:'Mercedes', S12:'Mercedes'},
+  COSTA: {S8:'Alpine', S9:'Ferrari', S10:'Mercedes', S11:'Red Bull', S12:'Cadillac'},
+  FABBI: {S9:'VCARB', S10:'Ferrari'},
+  FUSO: {S6:'Mercedes', S7:'Ferrari', S8:'Ferrari', S9:'McLaren', S10:'McLaren', S11:'Mercedes', S12:'McLaren'},
+  LISSA: {S6:'Williams', S7:'Mercedes', S8:'Red Bull', S10:'McLaren'},
+  RECA: {S3:'Ferrari', S4:'Red Bull', S5:'McLaren', S6:'Aston Martin', S7:'Mercedes', S8:'McLaren'},
+  VERSTAPPEN: {S1:'Red Bull'},
+  VIANELLI: {S7:'Red Bull · squalificato dalla gara 8'},
+};
+function driverIdentity(name) {
+  return String(name).replace(/\s*#\d+$/, '').trim().toUpperCase();
+}
+function historicalTeam(name, seasonId, fallback) {
+  return DRIVER_TEAM_HISTORY[driverIdentity(name)]?.[seasonId] || fallback || 'Da verificare';
+}
+function driverHistory(name) {
+  const identity = driverIdentity(name);
+  return [...data.seasons].sort((a,b) => Number(a.id.slice(1)) - Number(b.id.slice(1))).flatMap(se => {
+    const standing = se.standings.drivers.find(x => driverIdentity(x.name) === identity);
+    const confirmed = DRIVER_TEAM_HISTORY[identity]?.[se.id];
+    if (!standing && !confirmed) return [];
+    return [{season: se.id, team: historicalTeam(name, se.id, standing?.team), points: standing?.points ?? '—', rank: standing?.rank ?? '—'}];
+  });
+}
+function profile(s,id) {
+  const d = s.drivers.find(d => d.id === id);
+  if (!d) return '<h1>Profilo non trovato</h1>';
+  const team = historicalTeam(d.name, s.id, d.team);
+  return heading('PILOTA / '+season, esc(d.name)+` <span class="muted">#${esc(d.number || '—')}</span>`)+`
+    <div class="panel profile-team">${teamLogo(team)}<h2>${esc(team)}</h2><p>Scuderia e numero della stagione selezionata.</p></div>
+    <h2 class="spaced">STORIA NEL CAMPIONATO</h2>
+    <div class="tablewrap"><table><thead><tr><th>STAGIONE</th><th>SCUDERIA</th><th>PUNTI</th><th>POSIZIONE</th></tr></thead><tbody>
+      ${driverHistory(d.name).map(row => `<tr class="${medalClass(row.rank)}"><td>${esc(row.season)}</td><td class="history-team">${esc(row.team)}</td><td>${row.points}</td><td>${row.rank}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note">Storico scuderie confermato dall’organizzatore. “—” indica un dato individuale non disponibile: i risultati delle iscrizioni combinate restano separati.</p>
+    <h2 class="spaced">RISULTATI / ${season}</h2><div class="racegrid">${s.races.filter(r => r.status === 'published').map(r => `<a class="racecard" href="#gp/${r.id}"><span class="eyebrow">ROUND ${r.round}</span><h3>${esc(r.name)}</h3><b>${r.results.find(x => x.driver === id)?.points ?? '—'} PT</b></a>`).join('')}</div>`;
+}
 function rules() {
   return heading('FEDERAZIONE CORSE VIRTUAL', 'REGOLAMENTO') + `
     <div class="rules-update">
@@ -235,6 +427,6 @@ function rules() {
 function admin(s){if(STATIC_MODE)return heading('GESTIONE CAMPIONATO','AREA ORGANIZZATORE')+'<div class="panel"><p>Il portale pubblico mostra i risultati pubblicati. Per inserire e correggere le gare, usa il gestionale locale Formula Virtual.</p></div>';if(Number(s.id.slice(1))<12)return heading('ARCHIVIO / '+season,'SOLA LETTURA')+'<div class="panel">Le stagioni storiche preservano i dati della fonte. Seleziona S12 o una nuova stagione per gestire i risultati.</div>';if(!authed)return heading('AREA RISERVATA','RACE CONTROL')+`<form id="login" class="panel login"><h2>Accesso organizzatore</h2><p>Gestisci risultati, penalità e pubblicazione.</p><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="button primary">Accedi →</button><p class="note">La password è configurata all’avvio del server.</p></form>`;return heading('GESTIONE / '+season,'RACE CONTROL',`<button id="logout" class="button">Esci</button>`)+`<div class="notice">Le modifiche ai risultati restano in anteprima fino alla pubblicazione. I punti manuali e le penalità richiedono una motivazione.</div><section class="panel"><h2>1. Scegli il weekend</h2><label>Grand Prix<select id="race-select">${s.races.map(r=>`<option value="${r.id}" ${r.id===s.races.find(x=>x.status==='scheduled')?.id?'selected':''}>${r.round}. ${esc(r.name)} · ${r.status==='published'?'pubblicato':'in programma'}</option>`).join('')}</select></label><div id="race-editor"></div></section><div id="preview"></div><h2 class="spaced">CONFIGURAZIONE STAGIONE</h2><div class="configgrid"><form class="panel config" data-action="race"><h3>Calendario</h3><label>GP da aggiornare<select name="race"><option value="">Nuovo GP</option>${s.races.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></label><label>Nome<input name="name" required></label><label>Data e ora<input name="date" type="datetime-local"></label><button class="button">Salva GP</button></form><form class="panel config" data-action="driver"><h3>Iscrivi un pilota</h3><label>Nickname<input name="name" required></label><label>Numero<input name="number" pattern="[0-9]{1,3}"></label><label>Scuderia<input name="team" required></label><button class="button">Aggiungi iscritto</button></form><form class="panel config" data-action="team"><h3>Scuderia degli iscritti</h3><label>Pilota<select name="driver">${s.drivers.map(d=>`<option value="${esc(d.id)}">${esc(d.id)} · ${esc(d.team||'Da verificare')}</option>`).join('')}</select></label><label>Nuova scuderia<input name="team" required></label><p class="note">Si applica ai prossimi risultati. I punti già pubblicati restano alla scuderia registrata nel GP.</p><button class="button">Aggiorna scuderia</button></form><form class="panel config" data-action="rules"><h3>Punteggi</h3><label>Gara (separati da virgola)<input name="race" value="${s.rules.race.join(',')}" required></label><label>Sprint<input name="sprint" value="${s.rules.sprint.join(',')}" required></label><p class="note">Parità a pari merito. Bonus disattivati. Le nuove regole si applicano ai successivi inserimenti, non alterano i punti già pubblicati.</p><button class="button">Salva regole</button></form><form class="panel config" data-action="season"><h3>Nuova stagione</h3><label>Identificativo<input name="id" placeholder="S13" pattern="S[0-9]+" required></label><p class="note">Copia iscritti e regole. Calendario e risultati saranno vuoti.</p><button class="button">Crea stagione</button></form></div>`}
 function editor(){draft=null;$('#preview').innerHTML='';let s=current(),r=s.races.find(r=>r.id===$('#race-select').value);if(!r){$('#race-editor').innerHTML='<p>Aggiungi un GP dal calendario qui sotto.</p>';return}$('#race-editor').innerHTML=`<form id="results"><h2 class="spaced">2. Inserisci o correggi i risultati</h2><p class="note">Arrivo e sprint calcolano i punti dalle regole. I punti manuali hanno precedenza. Per un ritiro: arrivo vuoto, punti gara 0 e nota. I totali storici non separabili sono caricati come punti manuali.</p><div class="resultgrid">${s.drivers.map(d=>{let x=r.results.find(x=>x.driver===d.id);return `<fieldset data-driver="${esc(d.id)}"><legend>${esc(d.id)}</legend><label>Arrivo gara<input name="position" type="number" min="1" max="99" value="${x?.position||''}"></label><label>Arrivo sprint<input name="sprintPosition" type="number" min="1" max="99" value="${x?.sprintPosition||''}"></label><label>Punti gara manuali<input name="racePoints" type="number" min="0" value="${x?(x.racePoints??x.points):''}" placeholder="Automatici"></label><label>Punti sprint manuali<input name="sprintPoints" type="number" min="0" value="${x?.sprintPoints??''}" placeholder="Automatici"></label><label>Penalità punti<input name="penalty" type="number" min="0" value="${x?.penalty||0}"></label><label class="wide">Motivazione<input name="note" value="${esc(x?.note||(x?'Punti importati dal foglio; componenti mancanti non ricostruite':''))}"></label></fieldset>`}).join('')}</div><div class="formrow"><label>Pole<select name="pole"><option value="">Non disponibile</option>${s.drivers.map(d=>`<option ${r.pole===d.name?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label><label>Tempo pole<input name="poleTime" value="${esc(r.poleTime)}" placeholder="1:20:123"></label></div><button class="button primary">Calcola anteprima →</button></form>`;$('#results').addEventListener('input',()=>{draft=null;$('#preview').innerHTML=''});$('#results').onsubmit=async e=>{e.preventDefault();try{let results=[...document.querySelectorAll('fieldset[data-driver]')].map(f=>{let x={driver:f.dataset.driver};f.querySelectorAll('input').forEach(i=>x[i.name]=i.name==='note'?i.value:i.value===''?null:Number(i.value));return x});let form=new FormData(e.target);draft=await api('preview',{season,race:r.id,version:r.version,results,pole:form.get('pole'),poleTime:form.get('poleTime')});$('#preview').innerHTML=`<section class="panel preview"><div class="eyebrow">ANTEPRIMA PRIVATA / NON PUBBLICATA</div><h2>3. Verifica e pubblica</h2><h3>Piloti</h3>${table(draft.standings.drivers)}<h3>Costruttori</h3>${table(draft.standings.teams,true)}<button id="publish" class="button primary">Pubblica ${esc(r.name)} ↗</button><p class="note">La pubblicazione sostituisce l’eventuale risultato precedente dello stesso GP.</p></section>`;$('#publish').onclick=async()=>{try{await api('publish',{season,race:r.id,token:draft.token});draft=null;await refresh();location.hash='#gp/'+r.id;toast('Risultati e classifiche pubblicati')}catch(err){toast(err.message)}};$('#preview').scrollIntoView({behavior:'smooth'})}catch(err){toast(err.message)}}}
 function render(){const s=current(),[route,id]=location.hash.slice(1).split('/');document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(route||'home')));const pages={home:()=>home(s),standings:()=>standingsPage(s),calendar:()=>calendar(s),gp:()=>gp(s,id),drivers:()=>drivers(s),driver:()=>profile(s,decodeURIComponent(id||'')),rules,archive:()=>heading('DODICI STAGIONI DI STORIA','L’ARCHIVIO.')+`<div class="racegrid">${[...data.seasons].reverse().map(se=>`<button class="racecard archive" data-season="${se.id}"><span class="eyebrow">STAGIONE</span><h2>${se.id}</h2><p>${se.races.filter(r=>r.status==='published').length} GP registrati · ${se.drivers.length} iscritti</p><div class="cardbottom"><span>${esc(se.standings.drivers[0]?.name||'In attesa')} · ${se.standings.drivers[0]?.points||0} PT</span><b>↗</b></div></button>`).join('')}</div><p class="note">Le schede storiche conservano le identità combinate (es. RECA - BODA). Le associazioni pilota–team non documentate non sono dedotte dai totali.</p>`,admin:()=>admin(s)};$('#app').innerHTML=(pages[route||'home']||pages.home)();if(STATIC_MODE&&data.publishedAt){const stamp=document.createElement('p');stamp.className='note public-update';stamp.textContent='Ultimo aggiornamento dei dati: '+new Date(data.publishedAt).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Rome'});$('#app').appendChild(stamp);}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{view=b.dataset.tab;render()});document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{season=b.dataset.season;$('#season').value=season;location.hash='#standings'});if($('#login'))$('#login').onsubmit=async e=>{e.preventDefault();try{await api('login',{password:new FormData(e.target).get('password')});authed=true;render()}catch(err){toast(err.message)}};if(!STATIC_MODE&&authed&&route==='admin'&&Number(s.id.slice(1))>=12){editor();$('#race-select').onchange=editor;$('#logout').onclick=async()=>{await api('logout',{});authed=false;render()};document.querySelectorAll('.config').forEach(f=>f.onsubmit=async e=>{e.preventDefault();try{let p=Object.fromEntries(new FormData(f));p.action=f.dataset.action;p.season=season;if(p.action==='rules'){p.race=p.race.split(',').map(Number);p.sprint=p.sprint.split(',').map(Number)}await api('config',p);await refresh();render();toast('Configurazione salvata')}catch(err){toast(err.message)}})}}
-$('#season').onchange=()=>{season=$('#season').value;draft=null;if(location.hash.startsWith('#gp/')||location.hash.startsWith('#driver/'))location.hash='#calendar';else render()};window.onhashchange=()=>{render();window.scrollTo(0,0)};async function boot(){try{await refresh();authed=(await api('session')).authenticated;render()}catch(e){$('#app').innerHTML='<div class="panel">Impossibile caricare il campionato. Ricarica la pagina.</div>';toast(e.message)}}boot();
+$('#season').onchange=()=>{season=$('#season').value;draft=null;if(location.hash.startsWith('#gp/')||location.hash.startsWith('#driver/'))location.hash='#calendar';else render()};window.onhashchange=()=>{render();window.scrollTo(0,0)};async function boot(){try{await refresh();authed=(await api('session')).authenticated;render()}catch(e){$('#app').innerHTML='<div class="panel"><h2>Campionato non disponibile</h2><p>'+esc(e.message)+'</p><p>'+(SOURCE_PREVIEW?'Apri la cartella completa del progetto con Live Server: servono anche data/public.json e la cartella images.':'Per il gestionale locale avvia scripts/start.sh e apri http://localhost:5500.')+'</p></div>';toast(e.message)}}boot();
 
 setInterval(async()=>{if(document.visibilityState==='visible'&&!location.hash.startsWith('#admin')){try{await refresh();render()}catch(e){/* Keep last successfully loaded data on transient errors. */}}},30000);

@@ -1830,3 +1830,79 @@ footer {
     gap: 12px;
   }
 }
+
+/* Home: storia del campionato e protagonisti */
+.story-intro {
+  padding: 28px 0 16px;
+  max-width: 1000px;
+}
+.story-intro h1 { max-width: 950px; overflow-wrap: anywhere; }
+.story-intro p { max-width: 650px; font-size: 17px; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 32px; }
+.weekend-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; }
+.weekend-grid .hero { min-height: 390px; }
+.weekend-grid .hero-copy { padding: 35px 32px 80px; }
+.weekend-grid .hero h2 { font-size: clamp(36px, 4.5vw, 64px); overflow-wrap: anywhere; }
+.weekend-grid .hero-round-number { top: 12px; font-size: 180px; }
+.weekend-recap { display: flex; flex-direction: column; }
+.weekend-recap h2 { margin-top: 20px; font-size: 32px; overflow-wrap: anywhere; }
+.weekend-recap .textlink { margin-top: auto; padding-top: 16px; }
+.recap-caption { font-size: 11px; }
+.title-battle { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 40px; margin-top: 32px; padding: 36px; border: 1px solid var(--line); background: linear-gradient(110deg, #102e38, #061b23); }
+.battle-heading h2 { margin-top: 16px; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
+.battle-drivers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.battle-driver { padding: 22px; border-top: 3px solid var(--team); background: #ffffff04; transition: background 160ms ease; min-width: 0; }
+.battle-driver:hover { background: #ffffff0a; color: var(--text); }
+.battle-driver-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+.battle-driver-top .team-logo { width: 52px; height: 40px; object-fit: contain; }
+.battle-driver-top > span { font-size: 24px; font-weight: 800; color: var(--team); }
+.battle-driver h3 { font-size: 26px; overflow-wrap: anywhere; }
+.battle-driver p { margin: 6px 0 20px; }
+.battle-points { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.battle-points small { font-size: 10px; font-weight: 500; }
+.battle-profile { display: block; margin-top: 22px; font-size: 12px; color: var(--muted); }
+.history-invite { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
+.history-invite .button { flex-shrink: 0; }
+@media (max-width: 900px) {
+  .weekend-grid, .title-battle { grid-template-columns: 1fr; }
+  .title-battle { gap: 20px; }
+  .history-invite { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 650px) {
+  .story-intro { padding-top: 8px; }
+  .story-intro h1 { font-size: 42px; }
+  .story-intro p { font-size: 15px; }
+  .home-actions .button { width: 100%; }
+  .weekend-grid .hero { min-height: 340px; }
+  .weekend-grid .hero-copy { padding: 28px 22px 75px; }
+  .weekend-grid .hero-bottom { font-size: 8px; letter-spacing: 1px; }
+  .title-battle { padding: 22px 16px; }
+  .battle-drivers { gap: 10px; }
+  .battle-driver { padding: 16px 12px; }
+  .battle-driver-top { flex-wrap: wrap; }
+  .battle-driver h3 { font-size: 21px; }
+  .battle-points { font-size: 29px; }
+}
+
+.finish-position { font-size: 20px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.finish-position sup { color: var(--muted); font-size: 11px; margin-left: 3px; }
+
+.history-team { white-space: normal; min-width: 180px; line-height: 1.6; }
+
+/* Podio: colore e gerarchia, con posizione sempre leggibile. */
+tr.medal-gold { --medal: #f3cb66; --medal-tint: #f3cb660b; }
+tr.medal-silver { --medal: #cbd6e2; --medal-tint: #cbd6e20b; }
+tr.medal-bronze { --medal: #dda078; --medal-tint: #dda0780b; }
+tr.medal-gold td, tr.medal-silver td, tr.medal-bronze td { background: var(--medal-tint); }
+tr.medal-gold td:first-child, tr.medal-silver td:first-child, tr.medal-bronze td:first-child { border-left: 3px solid var(--medal); }
+tr[class*="medal-"] .rank, tr[class*="medal-"] .finish-position, tr[class*="medal-"] .points { color: var(--medal); }
+.pole-comparison { margin-top: 18px; display: grid; gap: 7px; line-height: 1.5; }
+.pole-comparison strong { font-size: 15px; }
+.pole-comparison span { color: var(--muted); font-size: 12px; }
+.pole-comparison small { font-size: 11px; }
+.pole-comparison.faster strong { color: #70e1bc; }
+.pole-comparison.slower strong { color: #ff9aab; }
+.pole-comparison.equal strong { color: var(--text); }
+
+.gp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 650px) { .gp-metrics { grid-template-columns: 1fr; } }
