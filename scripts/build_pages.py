@@ -20,6 +20,8 @@ def build(output, snapshot):
     for name in ('index.html', 'app.js', 'style.css'):
         shutil.copyfile(ROOT / 'static' / name, output / name)
     index = (output / 'index.html').read_text()
+    # Source HTML lives in /static; the public build lives alongside /images.
+    index = index.replace('../images/', 'images/')
     index = index.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n    <meta name="fv-mode" content="static">')
     index = index.replace('      <a class="admin-link" href="#admin">Race control ↗</a>\n', '')
     index = index.replace('ANTEPRIMA LOCALE · DATI SPORTIVI S1–S12', 'FORMULA VIRTUAL · ARCHIVIO DEL CAMPIONATO')

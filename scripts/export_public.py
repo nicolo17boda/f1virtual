@@ -1,6 +1,5 @@
 """Export only published sports data from SQLite; never credentials, drafts or audit."""
 import argparse
-import copy
 import json
 import sqlite3
 import sys
@@ -10,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app import standings
+from scripts.sporting import confirmed_season
 
 
 def pick(value, keys):
@@ -17,15 +17,17 @@ def pick(value, keys):
 
 
 def public_season(season):
-    season = copy.deepcopy(season)
+    season = confirmed_season(season)
     for race in season['races']:
         if race['status'] != 'published':
             race['results'] = []
     public = {'id': season['id'], 'rules': season['rules'], 'races': []}
+    if 'champions' in season:
+        public['champions'] = season['champions']
     public['drivers'] = [pick(d, ('id', 'name', 'number', 'team')) for d in season['drivers']]
     public['teams'] = [pick(t, ('name', 'sourcePoints')) for t in season['teams']]
     for race in season['races']:
-        item = pick(race, ('id', 'round', 'name', 'date', 'status', 'origin', 'pole', 'poleTime', 'version'))
+        item = pick(race, ('id', 'round', 'name', 'date', 'status', 'origin', 'pole', 'poleTime', 'sprintPole', 'version'))
         item['results'] = [pick(r, (
             'driver', 'team', 'points', 'raw', 'position', 'sprintPosition',
             'racePoints', 'sprintPoints', 'penalty', 'note',
@@ -34,9 +36,9 @@ def public_season(season):
     classified = standings(season)
     public['standings'] = {
         'drivers': [pick(d, ('id', 'name', 'number', 'team', 'points', 'rank', 'gap',
-                           'wins', 'podiums', 'knownFinishes', 'poles', 'trend'))
+                           'wins', 'podiums', 'knownFinishes', 'poles', 'sprintWins', 'sprintPoles', 'winsComplete', 'polesComplete', 'trend'))
                     for d in classified['drivers']],
-        'teams': [pick(t, ('name', 'points', 'rank', 'gap')) for t in classified['teams']],
+        'teams': [pick(t, ('name', 'points', 'rank', 'gap', 'wins', 'poles', 'sprintWins', 'sprintPoles', 'winsComplete', 'polesComplete')) for t in classified['teams']],
     }
     return public
 

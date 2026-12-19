@@ -46,7 +46,7 @@ def build(path=None):
             total=sum(r['points'] for race in races for r in race['results'] if r['driver']==d['id'])
             d['importedSum']=total
             report.append({'season':key,'driver':d['id'],'sheet':d['sourcePoints'],'calculated':total,'match':total==d['sourcePoints']})
-        seasons.append({'id':key,'drivers':drivers,'teams':teams,'races':races,'rules':{'race':[25,18,15,12], 'sprint':[8,7,6,5], 'tie':'shared','bonus':False}})
+        seasons.append({'id':key,'drivers':drivers,'teams':teams,'races':races,'rules':{'race':[25,18,15,12], 'sprint':[8,7,6,5], 'tie':'wins_then_poles_including_sprint','bonus':False}})
     return seasons,report
 
 if __name__=='__main__':

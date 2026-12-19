@@ -4,6 +4,7 @@ from http.cookies import SimpleCookie
 from wsgiref.simple_server import make_server, WSGIServer
 from socketserver import ThreadingMixIn
 from scripts.import_source import build
+from scripts.sporting import confirmed_season, statistics, rank_rows, finish_position
 ROOT=Path(__file__).parent
 DB=os.environ.get('FV_DB',str(ROOT/'data/formula.db'))
 SESSIONS={}; ATTEMPTS={}
@@ -29,25 +30,40 @@ def init():
         for s in build(os.environ.get('FV_SOURCE'))[0]:db.execute('INSERT OR IGNORE INTO seasons VALUES (?,?)',(s['id'],json.dumps(s)))
 
 def standings(s):
-    out=[]
+    s = confirmed_season(s)
+    metrics = statistics(s)
+    out = []
     for d in s['drivers']:
-        results=[(race,r) for race in s['races'] if race['status']=='published' for r in race['results'] if r['driver']==d['id']]
-        out.append(dict(d,points=d['sourcePoints']+sum(r['points'] for _,r in results)-d.get('importedSum',d['sourcePoints']),wins=sum(r.get('position')==1 for _,r in results),podiums=sum(r.get('position') in [1,2,3] for _,r in results),knownFinishes=sum(r.get('position') is not None for _,r in results),poles=sum(race['pole']==d['name'] for race in s['races']),trend=[sum(r['points'] for race,r in results if race['round']<=i['round']) for i in s['races'] if i['status']=='published']))
-    def rank(rows):
-        rows.sort(key=lambda d:(-d['points'],d['name']))
-        for d in rows:d['rank']=1+sum(x['points']>d['points'] for x in rows);d['gap']=rows[0]['points']-d['points']
-        return rows
-    teams=[]
+        results = [(race, r) for race in s['races'] if race['status'] == 'published'
+                   for r in race['results'] if r['driver'] == d['id']]
+        out.append(dict(d, **metrics[d['id']],
+                        points=d['sourcePoints'] + sum(r['points'] for _, r in results) - d.get('importedSum', d['sourcePoints']),
+                        trend=[sum(r['points'] for race, r in results if race['round'] <= i['round'])
+                               for i in s['races'] if i['status'] == 'published']))
+    teams = []
     if all(d['team'] for d in s['drivers']):
-        for name in dict.fromkeys([d['team'] for d in s['drivers']]+[r['team'] for race in s['races'] for r in race['results'] if r['team']]):
-            teams.append({'name':name,'points':sum(r['points'] for race in s['races'] if race['status']=='published' for r in race['results'] if r['team']==name)})
-    else:teams=[{'name':t['name'],'points':t['sourcePoints']} for t in s['teams']]
-    return {'drivers':rank(out),'teams':rank(teams)}
+        for name in dict.fromkeys([d['team'] for d in s['drivers']] + [r['team'] for race in s['races'] for r in race['results'] if r['team']]):
+            totals = dict(wins=0, poles=0, sprintWins=0, sprintPoles=0)
+            for race in s['races']:
+                if race['status'] != 'published': continue
+                results = [r for r in race['results'] if r.get('team') == name]
+                names = {d['name'] for d in s['drivers'] if any(r['driver']==d['id'] for r in results)}
+                totals['wins'] += sum(finish_position(r, race)==1 for r in results)
+                totals['sprintWins'] += sum(finish_position(r, race, sprint=True)==1 for r in results)
+                totals['poles'] += int(race.get('pole') in names)
+                totals['sprintPoles'] += int(race.get('sprintPole') in names)
+            complete = all(v['winsComplete'] for v in metrics.values())
+            poles_complete = all(v['polesComplete'] for v in metrics.values())
+            teams.append(dict(name=name, points=sum(r['points'] for race in s['races'] if race['status']=='published' for r in race['results'] if r['team']==name),
+                              **totals, winsComplete=complete, polesComplete=poles_complete))
+    else:
+        teams = [dict(name=t['name'], points=t['sourcePoints']) for t in s['teams']]
+    return {'drivers': rank_rows(out), 'teams': rank_rows(teams)}
 
 def load(db,sid):
     row=db.execute('SELECT body FROM seasons WHERE id=?',(sid,)).fetchone()
     if not row:raise ValueError('Stagione non trovata')
-    return json.loads(row[0])
+    return confirmed_season(json.loads(row[0]))
 
 def preview(s,p):
     s=copy.deepcopy(s);race=next((r for r in s['races'] if r['id']==p['race']),None)
@@ -78,7 +94,9 @@ def preview(s,p):
     if not any(x.get('position') or x.get('racePoints') is not None for x in p['results']):raise ValueError('Inserisci almeno un risultato')
     pole=str(p.get('pole',''))
     if pole and pole not in [d['name'] for d in s['drivers']]:raise ValueError('Pole non valida')
-    race.update(results=results,status='published',origin='Gestionale',pole=pole,poleTime=str(p.get('poleTime',''))[:40],version=race['version']+1)
+    sprint_pole=str(p.get('sprintPole',race.get('sprintPole','')))
+    if sprint_pole and sprint_pole not in [d['name'] for d in s['drivers']]:raise ValueError('Pole sprint non valida')
+    race.update(sprintPole=sprint_pole,results=results,status='published',origin='Gestionale',pole=pole,poleTime=str(p.get('poleTime',''))[:40],version=race['version']+1)
     return s,race
 
 def application(env,start):
@@ -95,7 +113,7 @@ def application(env,start):
             if method=='GET':
                 if path=='/api/session':return respond({'authenticated':authed})
                 if path=='/api/data':
-                    with connect() as db:seasons=[json.loads(r[0]) for r in db.execute('SELECT body FROM seasons')]
+                    with connect() as db:seasons=[confirmed_season(json.loads(r[0])) for r in db.execute('SELECT body FROM seasons')]
                     return respond({'seasons':[dict(s,standings=standings(s)) for s in seasons]})
             if method!='POST':return respond({'error':'Metodo non supportato'},'405 Method Not Allowed')
             origin=env.get('HTTP_ORIGIN')

@@ -37,9 +37,13 @@ Serve **Python 3.9 o successivo**. Nessuna dipendenza da installare.
 
 Apri **http://localhost:5500**. La password generata al primo avvio si trova nel file locale `.local-password` (escluso da Git). Inseriscila in **Race control**. In alternativa configura `FV_ADMIN_PASSWORD` nell'ambiente prima dell'avvio. SQLite viene creato in `data/formula.db`; non cancellarlo se vuoi conservare le modifiche. Il riavvio non reimporta né sovrascrive stagioni esistenti.
 
-## Se il sito non si apre
+## Anteprima con Live Server (Go Live)
 
-Apri `http://localhost:5500/` (HTTP, non HTTPS). L'applicazione richiede il server Python: Live Server di VS Code può aprire `/static/index.html` come anteprima in sola lettura, usando `data/public.json` e i loghi del progetto. Avvia Live Server dalla cartella completa del repository. Non gestisce le API o SQLite: per inserire e correggere risultati serve il server Python. Avvia `./scripts/start.sh` dal terminale; la porta predefinita è 5500. Se la porta è occupata, arresta Live Server prima di avviare Formula Virtual. Anche `/static/index.html` reindirizza ora alla home corretta. Non aprire direttamente il file HTML tramite `file://`.
+Apri la cartella completa `f1virtual` in VS Code e premi **Go Live**. All’indirizzo `http://127.0.0.1:5500/` si apre direttamente il sito, senza elenco delle cartelle. Puoi anche aprire `index.html` con **Open with Live Server**. La porta può cambiare se 5500 è già occupata: usa quella indicata da VS Code.
+
+L’anteprima carica i file aggiornati da `static/`, le immagini da `images/` e i dati pubblicati da `data/public.json`. Non richiede una build e non usa la vecchia cartella `_site`. I link diretti mantengono pagina e stagione durante l’apertura.
+
+Per inserire e correggere risultati serve il gestionale Python: ferma Live Server se occupa la porta 5500, esegui `./scripts/start.sh` e apri `http://localhost:5500/`. Dopo una modifica dei risultati, `python3 scripts/export_public.py` aggiorna anche i dati dell’anteprima statica. Non aprire i file tramite `file://`.
 
 ## Prova completa
 
@@ -82,8 +86,8 @@ Le successive modifiche del gestionale sono ufficiali nel database. Google Sheet
 ### Limiti documentati
 
 - **S2:** totale Bosso 303 vs somma celle 328; Boda 296 vs 314. Le classifiche mostrano i totali ufficiali del foglio; la progressione mostra la somma delle gare. Discrepanza esposta nell'interfaccia.
-- I punti non provano l'ordine d'arrivo. Nessun podio, vittoria o risultato sprint viene inventato. Le statistiche arrivi contano solo risultati espliciti del gestionale. Pole ambigue come `BODAx2` sono conservate, non conteggiate automaticamente.
-- S12: gara 25/18/15/12, sprint 8/7/6/5; bonus disattivati; posizioni successive richiedono punti manuali motivati. Parità a pari merito; criteri ufficiali alternativi restano da confermare e implementare.
+- I punti non provano l'ordine d'arrivo. Nessun podio, vittoria o risultato sprint viene inventato. Le statistiche arrivi contano solo risultati espliciti del gestionale. La voce `BODAx2` di Imola S12 è confermata: una pole gara e una pole sprint, conteggiate separatamente.
+- S12: gara 25/18/15/12, sprint 8/7/6/5; bonus disattivati; posizioni successive richiedono punti manuali motivati. Spareggio mondiale: vittorie, poi pole, includendo gara e sprint. Parità conservata se i dati necessari sono incompleti o i criteri non distinguono i concorrenti.
 - Separazione sprint/gara solo per formule verificate: Imola Bosso/Fuso/Boda; Silverstone tutti. Gli altri punti rimangono totali. Costa: 10 in Ungheria e 4 in Olanda conservati senza spiegazione dedotta.
 - S1–S8 non hanno nomi dei circuiti; sono usati i numeri GP. Celle vuote dello storico sono “non documentato”, non automaticamente gare future. Identità combinate S7 conservate senza attribuzione personale arbitraria.
 - Associazioni individuali pilota–team importate soltanto nelle stagioni con corrispondenza esplicita riga per riga (S8, S9, S12). Negli altri casi si mostrano i totali costruttori originali.
@@ -94,10 +98,34 @@ Le successive modifiche del gestionale sono ufficiali nel database. Google Sheet
 
 Python standard library + SQLite, frontend HTML/CSS/JavaScript senza build: facile avvio e manutenzione, nessun servizio esterno richiesto. API JSON e cookie HttpOnly/SameSite, scadenza sessioni, limitazione tentativi di login, controllo origine, validazione lato server, transazioni SQLite, token univoci di anteprima e controllo revisione prima di pubblicare. Password in ambiente, mai nel frontend. Backup del database tramite SQLite backup API prima di un deploy o migrazione.
 
-Test automatici: riconciliazione S12, isolamento anteprima, pubblicazione, correzione con penalità, doppia pubblicazione, persistenza al riavvio, accesso non autorizzato, posizioni duplicate, motivazione obbligatoria, anteprime obsolete, cambi team senza perdita dei punti storici, pari merito e configurazione. Il test usa un database temporaneo.
+Test automatici: riconciliazione S12, isolamento anteprima, pubblicazione, correzione con penalità, doppia pubblicazione, persistenza al riavvio, accesso non autorizzato, posizioni duplicate, motivazione obbligatoria, anteprime obsolete, cambi team senza perdita dei punti storici, spareggi, pari merito residui e configurazione. Il test usa un database temporaneo.
 
 La fase due ha uno spazio editoriale dedicato a **L’Analisi del Bookmaker**, recap e statistiche; non contiene quote inventate o funzionalità di scommessa.
 
 ## Storico scuderie confermato
 
-I profili pilota mostrano gli abbinamenti stagione per stagione forniti dall’organizzatore, conservati in `DRIVER_TEAM_HISTORY` nel frontend. Boda S7: Red Bull, poi Mercedes dalla gara 8. Boda S10: Ferrari, poi McLaren; gara del cambio ancora da confermare. Vianelli S7: Red Bull, squalificato dalla gara 8. I numeri diversi di Fuso non separano la sua carriera. Le iscrizioni combinate S7 restano distinte: non si attribuiscono punti individuali né si ricalcolano i totali costruttori sulla base di questa tabella.
+I profili pilota mostrano gli abbinamenti stagione per stagione forniti dall’organizzatore, conservati in `DRIVER_TEAM_HISTORY` nel frontend. Boda S7: Red Bull, poi Mercedes dalla gara 8. Boda S10: Ferrari, poi McLaren; passaggio dalla gara 12. Vianelli S7: Red Bull, squalificato dalla gara 8. I numeri diversi di Fuso non separano la sua carriera. Le iscrizioni combinate S7 restano distinte: non si attribuiscono punti individuali né si ricalcolano i totali costruttori sulla base di questa tabella.
+
+## Link alle stagioni e statistiche
+
+I collegamenti pubblici conservano la stagione e, per le classifiche, la vista selezionata: per esempio `#standings?season=S9&view=teams`. I vecchi collegamenti come `#gp/S9-1` riconoscono la stagione dall’identificativo del GP. Il titolo della scheda indica pagina e stagione. Vittorie e podi nelle classifiche usano gli stessi criteri delle statistiche di carriera; un asterisco segnala i conteggi parziali.
+
+Controlli frontend senza dipendenze aggiuntive, con Node.js installato:
+
+```sh
+node tests/frontend-checks.mjs
+```
+
+## Conferme dell’organizzatore — 19 dicembre 2026
+
+- S2: Bosso campione piloti, Mercedes campione costruttori. Questa conferma non spiega né corregge le discrepanze tra totali ufficiali e somma gare.
+- Boda S10: Ferrari fino alla gara 11, McLaren dalla gara 12.
+- Imola S12: Boda autore della pole gara e della pole sprint. Il tempo importato resta associato alla pole gara, senza inventare un tempo sprint.
+- Spareggi: punti, totale vittorie gara+sprint, totale pole gara+sprint. Dati incompleti non vengono interpretati come zero per risolvere un titolo.
+- Alcune gare storiche non si sono disputate per annullamento o chiusura anticipata del mondiale. Non è stato specificato l’elenco con la causa di ciascun evento: le gare senza dati sono indicate come “Senza risultati”.
+
+Le conferme sportive sono applicate in lettura dal gestionale e dall’esportazione pubblica (`scripts/sporting.py`), senza migrazioni distruttive dello storico.
+
+## Bonus giro veloce storico
+
+L’organizzatore ha confermato il punto aggiuntivo per il giro veloce nelle S6–S10. La ricostruzione delle posizioni considera quindi 26=P1, 19=P2, 16=P3, 13=P4, 11=P5 e gli altri punteggi compatibili. Il bonus non viene esteso alle altre stagioni. I totali originali restano invariati. I 2 punti, compatibili sia con P9 sia con P10+bonus, restano ambigui salvo un bonus univoco attribuibile a un altro pilota nel GP. Gli zero e i DNF non diventano posizioni inventate. Sprint documentate e penalità non vengono scambiate per bonus giro veloce.

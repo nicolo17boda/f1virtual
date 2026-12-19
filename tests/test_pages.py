@@ -61,6 +61,23 @@ class PagesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build(output, snapshot)
 
+    def test_asset_paths_work_in_source_preview_and_public_subpath(self):
+        import re
+        from urllib.parse import urljoin, urlsplit
+        repo = Path(__file__).resolve().parents[1]
+        output = self.root / 'f1virtual'
+        build(output, repo / 'data/public.json')
+        for base, root, html in [
+            ('http://localhost:5500/static/index.html', repo, repo / 'static/index.html'),
+            ('https://example.test/f1virtual/', self.root, output / 'index.html'),
+        ]:
+            paths = re.findall(r'(?:src|href)="([^"#]+)"', html.read_text())
+            for path in paths:
+                resolved = urlsplit(urljoin(base, path)).path.lstrip('/')
+                self.assertTrue((root / resolved).is_file(), (base, path, resolved))
+        landing = (repo / 'index.html').read_text()
+        self.assertIn("location.replace('static/index.html' + location.search + location.hash)", landing)
+
 
 if __name__ == '__main__':
     unittest.main()
